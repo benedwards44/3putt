@@ -3,6 +3,7 @@ import { test } from 'node:test';
 
 import {
   bestBallState,
+  isMatchGame,
   matchStatusLabel,
   hasMixedTees,
   playerTee,
@@ -196,4 +197,57 @@ test('per-player tees fall back to the round tee for older rounds', () => {
   assert.equal(playerTee(mixed, red).name, 'Red');
   assert.equal(hasMixedTees(sameTees), false);
   assert.equal(hasMixedTees(mixed), true);
+});
+
+function makeMatchPlayRound(
+  strokesByPlayer: Record<string, (number | null)[]>,
+  handicaps: { ben: number; sam: number } = { ben: 0, sam: 0 }
+): Round {
+  return {
+    id: 'r',
+    startedAt: '2026-01-01',
+    courseId: 'c',
+    courseName: 'Test',
+    teeId: 't',
+    teeName: 'White',
+    teeColor: '#fff',
+    holes: holes18.slice(0, 3),
+    players: [
+      { playerId: 'ben', name: 'Ben', handicapIndex: 0, playingHandicap: handicaps.ben, team: 'A' },
+      { playerId: 'sam', name: 'Sam', handicapIndex: 0, playingHandicap: handicaps.sam, team: 'B' },
+    ],
+    game: 'matchPlay',
+    secondPlayerTiebreaker: false,
+    strokes: strokesByPlayer,
+    gamePoints: {},
+    finished: false,
+  };
+}
+
+test('match play: each hole is won, lost or halved on stableford points', () => {
+  // Hole 1: Ben birdie (3) beats Sam par (2). Hole 2: Sam wins. Hole 3: halved.
+  const round = makeMatchPlayRound({ ben: [3, 5, 4], sam: [4, 4, 4] });
+  assert.equal(isMatchGame(round), true);
+  const s = bestBallState(round);
+  assert.deepEqual(s.holeResults, ['A', 'B', 'draw']);
+  assert.deepEqual(s.runningDiff, [1, 0, 0]);
+  assert.equal(s.holesDecided, 3);
+  assert.equal(matchStatusLabel(s.diff, 'Ben', 'Sam'), 'All Square');
+});
+
+test('match play: handicap strokes decide the hole, not gross strokes', () => {
+  // Sam gets a stroke on every hole (3 strokes over the 3-hole test card). Gross 5 v Ben's gross 4
+  // is 2 points each, so the hole is halved; Sam's gross 4 (net birdie) wins.
+  const round = makeMatchPlayRound({ ben: [4, 4, null], sam: [5, 4, null] }, { ben: 0, sam: 3 });
+  const s = bestBallState(round);
+  assert.deepEqual(s.holeResults, ['draw', 'B', null]);
+  assert.equal(s.holesDecided, 2);
+  assert.equal(matchStatusLabel(s.diff, 'Ben', 'Sam'), 'Sam 1 UP');
+});
+
+test('match play: hole is undecided until both players have a score', () => {
+  const round = makeMatchPlayRound({ ben: [3, null, null], sam: [null, null, null] });
+  const s = bestBallState(round);
+  assert.deepEqual(s.holeResults, [null, null, null]);
+  assert.equal(s.diff, 0);
 });

@@ -4,7 +4,7 @@ Read the exact versioned docs at https://docs.expo.dev/versions/v57.0.0/ before 
 
 # 3putt
 
-An on-device golf scoring app: courses, players, rounds, stableford and side games (Best Ball, Wolf, Sixes). Built with Expo SDK 57, React Native 0.86, expo-router (typed routes) and the React Compiler. There is no backend. All data lives in a persisted zustand store backed by AsyncStorage. The only network call is the optional course lookup on the New Course screen (GolfCore API). See README.md for the feature list.
+An on-device golf scoring app: courses, players, rounds, stableford and side games (Match Play, Best Ball, Wolf, Sixes). Built with Expo SDK 57, React Native 0.86, expo-router (typed routes) and the React Compiler. There is no backend. All data lives in a persisted zustand store backed by AsyncStorage. The only network call is the optional course lookup on the New Course screen (GolfCore API). See README.md for the feature list.
 
 ## Commands
 
@@ -22,7 +22,7 @@ npx expo run:ios --device           # build and install on a cabled iPhone (need
 
 ## Layout
 
-- `src/lib/golf.ts`: all scoring math (playing handicap, stroke allocation, stableford, totals, the Best Ball match engine). Keep it pure, and use only `import type` with relative paths (no `@/` alias). That way the Node test runner can load it without a bundler.
+- `src/lib/golf.ts`: all scoring math (playing handicap, stroke allocation, stableford, totals, the match engine shared by Best Ball and 1 v 1 Match Play). Keep it pure, and use only `import type` with relative paths (no `@/` alias). That way the Node test runner can load it without a bundler.
 - `src/lib/golfcore.ts`: pure mapping from a GolfCore course to a 3putt course (same import rules as `golf.ts`), tested in `golfcore.test.ts`. `src/lib/golfcore-api.ts` is the fetch client, and `src/components/course-finder.tsx` is the search / near-me UI on the New Course screen.
 - `src/store/useStore.ts`: the single persisted store, holding courses, players, rounds and all their actions.
 - `src/types/index.ts`: the domain types.

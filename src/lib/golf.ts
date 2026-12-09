@@ -95,10 +95,18 @@ export interface BestBallState {
   holesDecided: number;
 }
 
+/** True for the games scored hole by hole as a match between side A and side B. */
+export function isMatchGame(round: Round): boolean {
+  return round.game === 'bestBall' || round.game === 'matchPlay';
+}
+
 /**
  * Best Ball match play. Each hole is won by the team whose best player scored
  * the most stableford points. With the second-player tiebreaker on, drawn top
  * scores are settled by the teams' second players.
+ *
+ * Also scores 1 v 1 Match Play, where each side is a single player: the hole
+ * goes to whoever scored more stableford points on it.
  */
 export function bestBallState(round: Round): BestBallState {
   const teamPlayers = (team: TeamId) => round.players.filter((p) => p.team === team);

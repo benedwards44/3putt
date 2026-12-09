@@ -8,6 +8,7 @@ import {
   bestBallState,
   hasMixedTees,
   holeStableford,
+  isMatchGame,
   matchStatusLabel,
   playerTee,
   strokesReceived,
@@ -35,7 +36,7 @@ export function RoundScore({ round }: { round: Round }) {
   const hole = round.holes[holeIdx];
   const lastHole = holeIdx === round.holes.length - 1;
 
-  const bb = round.game === 'bestBall' ? bestBallState(round) : null;
+  const bb = isMatchGame(round) ? bestBallState(round) : null;
   const holeComplete = round.players.every((p) => round.strokes[p.playerId]?.[holeIdx] != null);
 
   const teamName = (team: 'A' | 'B') =>
@@ -78,7 +79,7 @@ export function RoundScore({ round }: { round: Round }) {
           })}
         </View>
 
-        {/* Best Ball hole status */}
+        {/* Best Ball / Match Play hole status */}
         {bb ? (
           <Card style={{ paddingVertical: 10, gap: 2, alignItems: 'center', backgroundColor: t.tintSoft, borderColor: 'transparent' }}>
             <Text style={{ color: t.tint, fontWeight: '800', fontSize: 16 }}>
@@ -105,7 +106,7 @@ export function RoundScore({ round }: { round: Round }) {
             <Card key={player.playerId} style={{ gap: Spacing.two }}>
               <View style={{ flexDirection: 'row', alignItems: 'center' }}>
                 <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-                  {player.team ? (
+                  {player.team && round.game === 'bestBall' ? (
                     <Badge
                       text={player.team}
                       color={player.team === 'A' ? t.tintSoft : t.backgroundSelected}

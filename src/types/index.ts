@@ -45,7 +45,7 @@ export interface Player {
   handicapIndex: number;
 }
 
-export type GameType = 'none' | 'bestBall' | 'wolf' | 'sixes';
+export type GameType = 'none' | 'matchPlay' | 'bestBall' | 'wolf' | 'sixes';
 
 export type TeamId = 'A' | 'B';
 
@@ -55,7 +55,7 @@ export interface RoundPlayer {
   handicapIndex: number;
   /** Course/playing handicap computed for this round */
   playingHandicap: number;
-  /** Only set for Best Ball */
+  /** Set for Best Ball (2 v 2) and Match Play (1 v 1: one player per side) */
   team?: TeamId;
   /**
    * The tee this player plays from. Missing on rounds saved before per-player
@@ -91,6 +91,7 @@ export interface Round {
 
 export const GAME_LABELS: Record<GameType, string> = {
   none: 'Strokes & Stableford',
+  matchPlay: 'Match Play',
   bestBall: 'Best Ball',
   wolf: 'Wolf',
   sixes: 'Sixes',

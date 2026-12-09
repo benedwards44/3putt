@@ -12,6 +12,7 @@ import { GAME_LABELS, GameType, TeamId } from '@/types';
 
 const GAME_DESCRIPTIONS: Record<GameType, string> = {
   none: 'Strokes and stableford points only.',
+  matchPlay: '1 v 1 match play. Each hole goes to the player who scores the most stableford points. Strokes and stableford are still kept.',
   bestBall: '2 v 2 match play. Each hole goes to the team whose best player scores the most stableford points.',
   wolf: 'Award each player 0–6 points per hole, running total.',
   sixes: 'Award each player 0–6 points per hole, running total.',
@@ -76,6 +77,14 @@ export default function NewRoundScreen() {
       const a = selectedPlayers.filter((p) => (teams[p] ?? 'A') === 'A').length;
       if (a !== 2) return Alert.alert('Teams must be 2 v 2', 'Tap players in the team section to switch their team.');
     }
+    if (game === 'matchPlay' && selectedPlayers.length !== 2) {
+      return Alert.alert('Match Play needs exactly 2 players');
+    }
+    // Match Play: first selected player is side A, second is side B
+    const sides: Record<string, TeamId> =
+      game === 'matchPlay'
+        ? { [selectedPlayers[0]]: 'A', [selectedPlayers[1]]: 'B' }
+        : Object.fromEntries(selectedPlayers.map((p) => [p, teams[p] ?? 'A']));
     const id = createRound({
       course,
       teeId: tee.id,
@@ -83,7 +92,7 @@ export default function NewRoundScreen() {
       playerTees,
       game,
       secondPlayerTiebreaker: game === 'bestBall' ? tiebreaker : false,
-      teams: Object.fromEntries(selectedPlayers.map((p) => [p, teams[p] ?? 'A'])),
+      teams: sides,
     });
     router.dismiss();
     router.push(`/round/${id}`);
@@ -170,6 +179,10 @@ export default function NewRoundScreen() {
           </View>
           <Text style={{ color: t.textSecondary, fontSize: 13, lineHeight: 18 }}>{GAME_DESCRIPTIONS[game]}</Text>
         </View>
+
+        {game === 'matchPlay' && selectedPlayers.length !== 2 ? (
+          <Text style={{ color: t.warning, fontSize: 13 }}>Select exactly 2 players for Match Play.</Text>
+        ) : null}
 
         {game === 'bestBall' ? (
           <View style={{ gap: Spacing.two }}>

@@ -6,6 +6,7 @@ import { Spacing } from '@/constants/theme';
 import {
   bestBallState,
   hasMixedTees,
+  isMatchGame,
   matchStatusLabel,
   parForHolesPlayed,
   playerTee,
@@ -26,7 +27,7 @@ export function RoundLeaderboard({ round }: { round: Round }) {
       isPointsGame ? b.gamePoints - a.gamePoints || b.stableford - a.stableford : b.stableford - a.stableford
     );
 
-  const bb = round.game === 'bestBall' ? bestBallState(round) : null;
+  const bb = isMatchGame(round) ? bestBallState(round) : null;
   const teamName = (team: 'A' | 'B') =>
     round.players
       .filter((p) => p.team === team)
@@ -36,11 +37,11 @@ export function RoundLeaderboard({ round }: { round: Round }) {
   return (
     <Screen>
       <ScrollView contentContainerStyle={{ padding: Spacing.three, gap: Spacing.two, paddingBottom: 60 }}>
-        {/* Best Ball match card */}
+        {/* Best Ball / Match Play match card */}
         {bb ? (
           <Card style={{ alignItems: 'center', gap: Spacing.two, backgroundColor: t.tintSoft, borderColor: 'transparent' }}>
             <Text style={{ color: t.textSecondary, fontSize: 12, fontWeight: '700', letterSpacing: 1 }}>
-              BEST BALL · {bb.holesDecided} OF {round.holes.length} HOLES
+              {GAME_LABELS[round.game].toUpperCase()} · {bb.holesDecided} OF {round.holes.length} HOLES
             </Text>
             <Text style={{ color: t.tint, fontSize: 24, fontWeight: '800', textAlign: 'center' }}>
               {matchStatusLabel(bb.diff, teamName('A'), teamName('B'))}
@@ -103,7 +104,7 @@ export function RoundLeaderboard({ round }: { round: Round }) {
                     <View>
                       <Text style={{ color: t.text, fontWeight: '700', fontSize: 15 }}>
                         {row.name}
-                        {row.player.team ? (
+                        {row.player.team && round.game === 'bestBall' ? (
                           <Text style={{ color: t.textSecondary, fontSize: 12 }}>  ·  Team {row.player.team}</Text>
                         ) : null}
                       </Text>

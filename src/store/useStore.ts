@@ -15,7 +15,7 @@ export interface NewRoundInput {
   playerTees: Record<string, string>;
   game: GameType;
   secondPlayerTiebreaker: boolean;
-  /** playerId -> team, required for Best Ball */
+  /** playerId -> side, required for Best Ball and Match Play */
   teams: Record<string, TeamId>;
 }
 
@@ -77,7 +77,7 @@ export const useStore = create<AppState>()(
             name: p.name,
             handicapIndex: p.handicapIndex,
             playingHandicap: playingHandicap(p.handicapIndex, playerTee, course.holes),
-            team: game === 'bestBall' ? teams[pid] : undefined,
+            team: game === 'bestBall' || game === 'matchPlay' ? teams[pid] : undefined,
             teeId: playerTee.id,
             teeName: playerTee.name,
             teeColor: playerTee.color,

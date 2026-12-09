@@ -10,6 +10,7 @@ A mobile app for scoring golf games with friends — strokes, stableford and sid
 - **Rounds** — pick a course, tee and players. Playing handicaps are calculated automatically with the WHS formula: `index × (slope ÷ 113) + (rating − par)`.
 - **Score entry** — one simple screen per hole. Enter each player's strokes and their stableford points appear instantly (handicap strokes are allocated by stroke index).
 - **Games** — every round scores strokes and stableford; optionally add:
+  - **Match Play** — 1 v 1. Each hole goes to the player who scored the most stableford points; strokes and stableford are still tracked. Live match status (e.g. "Ben 2 UP").
   - **Best Ball** — 2 v 2 match play. Each hole goes to the team whose best player scored the most stableford points, with an optional *second player tiebreaker* for drawn holes. Live match status (e.g. "Ben & Sam 2 UP").
   - **Wolf** — award each player 0–6 points per hole, cumulative total.
   - **Sixes** — same 0–6 points per hole, cumulative total.
