@@ -4,7 +4,7 @@ Read the exact versioned docs at https://docs.expo.dev/versions/v57.0.0/ before 
 
 # 3putt
 
-An on-device golf scoring app: courses, players, rounds, stableford and side games (Best Ball, Wolf, Sixes). Built with Expo SDK 57, React Native 0.86, expo-router (typed routes) and the React Compiler. There is no backend. All data lives in a persisted zustand store backed by AsyncStorage. See README.md for the feature list.
+An on-device golf scoring app: courses, players, rounds, stableford and side games (Best Ball, Wolf, Sixes). Built with Expo SDK 57, React Native 0.86, expo-router (typed routes) and the React Compiler. There is no backend. All data lives in a persisted zustand store backed by AsyncStorage. The only network call is the optional course lookup on the New Course screen (GolfCore API). See README.md for the feature list.
 
 ## Commands
 
@@ -12,7 +12,7 @@ An on-device golf scoring app: courses, players, rounds, stableford and side gam
 npm install
 npx tsc --noEmit                    # typecheck
 npx expo lint                       # lint
-node --test src/lib/golf.test.ts    # scoring engine tests (Node runs the .ts file directly)
+node --test src/lib/*.test.ts       # scoring engine + GolfCore import tests (Node runs .ts directly)
 npx expo run:ios --device           # build and install on a cabled iPhone (needs Xcode)
 ```
 
@@ -23,6 +23,7 @@ npx expo run:ios --device           # build and install on a cabled iPhone (need
 ## Layout
 
 - `src/lib/golf.ts`: all scoring math (playing handicap, stroke allocation, stableford, totals, the Best Ball match engine). Keep it pure, and use only `import type` with relative paths (no `@/` alias). That way the Node test runner can load it without a bundler.
+- `src/lib/golfcore.ts`: pure mapping from a GolfCore course to a 3putt course (same import rules as `golf.ts`), tested in `golfcore.test.ts`. `src/lib/golfcore-api.ts` is the fetch client, and `src/components/course-finder.tsx` is the search / near-me UI on the New Course screen.
 - `src/store/useStore.ts`: the single persisted store, holding courses, players, rounds and all their actions.
 - `src/types/index.ts`: the domain types.
 - `src/app/`: screens. `(tabs)/` holds Rounds (`index`), Courses and Players. `course/new` and `round/new` are modals. `course/[id]` edits a course, and `round/[id]` is the live round, with score entry and a leaderboard.
@@ -40,5 +41,7 @@ npx expo run:ios --device           # build and install on a cabled iPhone (need
 ## Gotchas
 
 - The persisted store has no `version` or `migrate`. If you change the shape of stored data, add a `version` and `migrate` to the `persist` options so users' saved data still loads.
+- **GolfCore API key** lives in `.env.local` as `EXPO_PUBLIC_GOLFCORE_API_KEY` (gitignored; never commit it). `EXPO_PUBLIC_` values are compiled into the app, which is fine for personal installs. Before distributing the app, move the key behind a proxy and set `EXPO_PUBLIC_GOLFCORE_BASE_URL`. The free plan is 500 requests a month, so search runs on submit only. GolfCore's terms require crediting GolfCore and linking the course page (done in the finder and course form), and forbid redistributing the data or building our own course database from it.
+- **Imported tees:** women's tees are named `<Tee> (Women)`. A tee whose par differs from the hole card stores `Tee.par`, which `playingHandicap` uses. Stableford still uses the course's single hole card.
 - Stack screens use `headerBackTitle: 'Back'`, set in `src/app/_layout.tsx`. Without it, iOS labels the back button "(tabs)".
 - Add a test to `golf.test.ts` for any change to the scoring rules.

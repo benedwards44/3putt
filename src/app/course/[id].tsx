@@ -24,6 +24,7 @@ export default function EditCourseScreen() {
   return (
     <CourseForm
       initial={course}
+      saveTitle="Save Changes"
       onSave={(patch) => {
         updateCourse({ ...course, ...patch });
         router.back();

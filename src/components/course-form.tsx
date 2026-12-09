@@ -1,4 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
+import * as WebBrowser from 'expo-web-browser';
 import React, { useState } from 'react';
 import {
   Alert,
@@ -36,11 +37,17 @@ export function CourseForm({
   initial,
   onSave,
   onDelete,
+  header,
+  saveTitle = 'Save Course',
 }: {
-  initial?: Course;
+  /** An existing course, or one imported from the course database, to start from. */
+  initial?: Omit<Course, 'id'>;
   onSave: (course: Omit<Course, 'id'>) => void;
   /** Shown as a "Delete Course" button when editing an existing course. */
   onDelete?: () => void;
+  /** Rendered above the form, inside the scroll view (e.g. the course finder). */
+  header?: React.ReactNode;
+  saveTitle?: string;
 }) {
   const t = useTheme();
   const [name, setName] = useState(initial?.name ?? '');
@@ -48,6 +55,8 @@ export function CourseForm({
   const [tees, setTees] = useState<Tee[]>(initial?.tees ?? []);
 
   const setHoleCount = (count: number) => {
+    // A tee's own par belongs to the old hole count, so drop it.
+    if (count !== holes.length) setTees((prev) => prev.map(({ par: _par, ...tee }) => tee));
     setHoles((prev) =>
       prev.length === count
         ? prev
@@ -86,7 +95,12 @@ export function CourseForm({
     if (siSet.size !== holes.length) {
       return Alert.alert('Duplicate stroke indexes', 'Each hole needs a unique stroke index so handicap strokes are allocated correctly.');
     }
-    onSave({ name: name.trim(), holes, tees: tees.map((tee) => ({ ...tee, name: tee.name.trim() })) });
+    onSave({
+      name: name.trim(),
+      holes,
+      tees: tees.map((tee) => ({ ...tee, name: tee.name.trim() })),
+      ...(initial?.source ? { source: initial.source } : {}),
+    });
   };
 
   const par = holes.reduce((s, h) => s + h.par, 0);
@@ -94,7 +108,10 @@ export function CourseForm({
   return (
     <Screen>
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-        <ScrollView contentContainerStyle={{ padding: Spacing.three, gap: Spacing.three, paddingBottom: 60 }}>
+        <ScrollView
+          keyboardShouldPersistTaps="handled"
+          contentContainerStyle={{ padding: Spacing.three, gap: Spacing.three, paddingBottom: 60 }}>
+          {header}
           <TextField label="Course name" value={name} onChangeText={setName} placeholder="e.g. Paraparaumu Beach" />
 
           <View style={{ gap: 6 }}>
@@ -123,7 +140,7 @@ export function CourseForm({
               </Text>
             ) : null}
             {tees.map((tee) => (
-              <TeeEditor key={tee.id} tee={tee} holeCount={holes.length} onChange={(patch) => updateTee(tee.id, patch)} onRemove={() => removeTee(tee.id)} />
+              <TeeEditor key={tee.id} tee={tee} holeCount={holes.length} cardPar={par} onChange={(patch) => updateTee(tee.id, patch)} onRemove={() => removeTee(tee.id)} />
             ))}
           </View>
 
@@ -161,7 +178,15 @@ export function CourseForm({
             </Card>
           </View>
 
-          <Button title={initial ? 'Save Changes' : 'Save Course'} onPress={save} />
+          {initial?.source ? (
+            <Pressable onPress={() => WebBrowser.openBrowserAsync(initial.source!.url)} hitSlop={6}>
+              <Text style={{ color: t.textSecondary, fontSize: 13, textAlign: 'center' }}>
+                Course data from <Text style={{ color: t.tint, fontWeight: '600' }}>GolfCore</Text> · view course page
+              </Text>
+            </Pressable>
+          ) : null}
+
+          <Button title={saveTitle} onPress={save} />
           {onDelete ? <Button title="Delete Course" icon="trash-outline" variant="danger" onPress={onDelete} /> : null}
         </ScrollView>
       </KeyboardAvoidingView>
@@ -244,11 +269,14 @@ function NumberInput({
 function TeeEditor({
   tee,
   holeCount,
+  cardPar,
   onChange,
   onRemove,
 }: {
   tee: Tee;
   holeCount: number;
+  /** Par of the course's hole card, to flag a tee that plays to a different par */
+  cardPar: number;
   onChange: (patch: Partial<Tee>) => void;
   onRemove: () => void;
 }) {
@@ -345,6 +373,11 @@ function TeeEditor({
           <Ionicons name="trash-outline" size={20} color={t.danger} />
         </Pressable>
       </View>
+      {tee.par != null && tee.par !== cardPar ? (
+        <Text style={{ color: t.textSecondary, fontSize: 13 }}>
+          Plays to par {tee.par} from this tee (card is par {cardPar}). Handicaps use par {tee.par}.
+        </Text>
+      ) : null}
     </Card>
   );
 }

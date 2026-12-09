@@ -14,6 +14,20 @@ export interface Tee {
   color: string;
   courseRating: number;
   slopeRating: number;
+  /**
+   * Par from this tee, when it differs from the course's hole card (e.g. a
+   * women's tee where a par 4 plays as a par 5). Used for the playing handicap.
+   * Missing means the tee plays to the card's par.
+   */
+  par?: number;
+}
+
+/** Where an imported course came from, so the app can credit and link the source. */
+export interface CourseSource {
+  provider: 'golfcore';
+  slug: string;
+  /** Public page for the course, shown as the attribution link */
+  url: string;
 }
 
 export interface Course {
@@ -21,6 +35,8 @@ export interface Course {
   name: string;
   holes: HoleInfo[];
   tees: Tee[];
+  /** Set when the course was imported from an online course database */
+  source?: CourseSource;
 }
 
 export interface Player {

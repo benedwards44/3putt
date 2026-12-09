@@ -5,6 +5,7 @@ A mobile app for scoring golf games with friends — strokes, stableford and sid
 ## Features
 
 - **Courses** — save courses for reuse: 9 or 18 holes, par and stroke index per hole, and multiple tees (Blue, White, Red, …) each with its own course rating and slope.
+- **Course lookup** — on the New Course screen, search New Zealand courses by name or find courses near you, and import the tees, ratings, slopes, pars and stroke indexes from [GolfCore](https://www.golfcore.org/). Check the details, then save.
 - **Players** — save your regular group with their handicap index (plus handicaps supported as `+2`).
 - **Rounds** — pick a course, tee and players. Playing handicaps are calculated automatically with the WHS formula: `index × (slope ÷ 113) + (rating − par)`.
 - **Score entry** — one simple screen per hole. Enter each player's strokes and their stableford points appear instantly (handicap strokes are allocated by stroke index).
@@ -14,12 +15,13 @@ A mobile app for scoring golf games with friends — strokes, stableford and sid
   - **Sixes** — same 0–6 points per hole, cumulative total.
 - **Live leaderboard** — switch between score entry and the leaderboard mid-round: gross strokes, score to par, stableford points, holes played, and game standings.
 
-Everything is stored on-device (AsyncStorage) — no account or connection needed.
+Everything is stored on-device (AsyncStorage) — no account needed. Only the course lookup uses the internet.
 
 ## Running
 
 ```bash
 npm install
+echo 'EXPO_PUBLIC_GOLFCORE_API_KEY=gc_live_…' > .env.local   # for course lookup; key from platform.golfcore.app
 npx expo start        # then press i for iOS simulator, a for Android
 ```
 
@@ -28,7 +30,7 @@ npx expo start        # then press i for iOS simulator, a for Android
 ```bash
 npx tsc --noEmit                      # typecheck
 npx expo lint                         # lint
-node --test src/lib/golf.test.ts      # scoring engine unit tests
+node --test src/lib/*.test.ts         # scoring engine + course import tests
 ```
 
 ### Structure

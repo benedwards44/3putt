@@ -29,6 +29,15 @@ test('playing handicap follows WHS formula', () => {
   assert.equal(playingHandicap(-2, std, holes18), -2);
 });
 
+test('playing handicap uses the tee par when it differs from the card', () => {
+  // Card is par 72, but this tee plays to par 70
+  const tee: Tee = { id: 't', name: 'Yellow', color: '#fff', courseRating: 71.7, slopeRating: 116, par: 70 };
+  // 18 × (116/113) + (71.7 − 70) = 18.48 + 1.7 = 20.18 → 20
+  assert.equal(playingHandicap(18, tee, holes18), 20);
+  // Without a tee par the card's par 72 is used: 18.48 − 0.3 = 18.18 → 18
+  assert.equal(playingHandicap(18, { ...tee, par: undefined }, holes18), 18);
+});
+
 test('playing handicap halves the 18-hole index on a 9-hole course', () => {
   const holes9 = holes18.slice(0, 9); // par 36
   const tee: Tee = { id: 't', name: 'White', color: '#fff', courseRating: 35, slopeRating: 120 };
