@@ -34,6 +34,14 @@ export function RoundLeaderboard({ round }: { round: Round }) {
       .map((p) => p.name.split(' ')[0])
       .join(' & ');
 
+  // Match Play shows each player's first initial on the hole strip. Matching
+  // initials can't tell them apart, so then show colour (green v red) only.
+  const isMatchPlay = round.game === 'matchPlay';
+  const sideColor = (team: 'A' | 'B') => (team === 'A' ? t.tint : t.danger);
+  const initial = (team: 'A' | 'B') => teamName(team).trim().charAt(0).toUpperCase();
+  const sameInitials = initial('A') === initial('B');
+  const resultLabel = (r: 'A' | 'B') => (!isMatchPlay ? r : sameInitials ? '' : initial(r));
+
   return (
     <Screen>
       <ScrollView contentContainerStyle={{ padding: Spacing.three, gap: Spacing.two, paddingBottom: 60 }}>
@@ -58,7 +66,7 @@ export function RoundLeaderboard({ round }: { round: Round }) {
                     alignItems: 'center',
                     justifyContent: 'center',
                     backgroundColor:
-                      r === 'A' ? t.tint : r === 'B' ? t.danger : r === 'draw' ? t.backgroundSelected : t.card,
+                      r === 'A' || r === 'B' ? sideColor(r) : r === 'draw' ? t.backgroundSelected : t.card,
                   }}>
                   <Text
                     style={{
@@ -66,14 +74,14 @@ export function RoundLeaderboard({ round }: { round: Round }) {
                       fontWeight: '700',
                       color: r === 'A' || r === 'B' ? '#fff' : t.textSecondary,
                     }}>
-                    {r === 'draw' ? '½' : (r ?? i + 1)}
+                    {r === 'draw' ? '½' : r ? resultLabel(r) : i + 1}
                   </Text>
                 </View>
               ))}
             </View>
             <View style={{ flexDirection: 'row', gap: Spacing.three }}>
-              <LegendDot color={t.tint} label={teamName('A')} />
-              <LegendDot color={t.danger} label={teamName('B')} />
+              <LegendDot color={sideColor('A')} label={teamName('A')} />
+              <LegendDot color={sideColor('B')} label={teamName('B')} />
             </View>
           </Card>
         ) : null}
